@@ -8,7 +8,7 @@
     <meta http-equiv="cache-control" content="no-cache, must-revalidate, post-check=0, pre-check=0">
     <meta http-equiv="expires" content="0">
     <meta http-equiv="pragma" content="no-cache">
-    <title>{{ isset($judul) ? 'STIKes Columbia Asia | ' . $judul : config('app.name') }}</title>
+    <title>{{ isset($judul) ? config('app.name') . ' | ' . $judul : config('app.name') }}</title>
 
     <!-- Favicon -->
     <link href="{{ asset('img/brand/brand.png') }}" rel="icon">

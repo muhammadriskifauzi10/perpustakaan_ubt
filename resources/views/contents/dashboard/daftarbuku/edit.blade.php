@@ -20,7 +20,7 @@
                         <div class="col-xl-10">
                             <p class="m-0 mb-1">ISBN Lama: <span class="fw-bold">{{ $buku->isbn }}</span></p>
                             <textarea name="isbn" class="form-control @error('isbn') is-invalid @enderror" placeholder="Masukkan ISBN buku"
-                                id="isbn" autofocus>{{ old('isbn', $buku->isbn) }}</textarea>
+                                id="isbn" autofocus>{{ old('isbn', $buku->isbn_issn) }}</textarea>
                             @error('isbn')
                                 <div class="invalid-feedback">
                                     {{ $message }}
@@ -70,7 +70,7 @@
                                 class="text-danger">*</sup></label>
                         <div class="col-xl-10">
                             <input type="text" name="judul" class="form-control @error('judul') is-invalid @enderror"
-                                placeholder="Masukkan judul buku" value="{{ old('judul', $buku->judul) }}" autofocus />
+                                placeholder="Masukkan judul buku" value="{{ old('judul', $buku->title) }}" autofocus />
                             @error('judul')
                                 <div class="invalid-feedback">
                                     {{ $message }}
@@ -84,7 +84,7 @@
                                 class="text-danger">*</sup></label>
                         <div class="col-xl-10">
                             <input type="text" name="penulis" class="form-control @error('penulis') is-invalid @enderror"
-                                placeholder="Masukkan penulis buku" value="{{ old('penulis', $buku->penulis) }}" />
+                                placeholder="Masukkan penulis buku" value="{{ old('penulis', $buku->author) }}" />
                             @error('penulis')
                                 <div class="invalid-feedback">
                                     {{ $message }}
@@ -99,7 +99,7 @@
                         <div class="col-xl-10">
                             <input type="text" name="penerbit"
                                 class="form-control @error('penerbit') is-invalid @enderror"
-                                placeholder="Masukkan Penerbit buku" value="{{ old('penerbit', $buku->penerbit) }}"
+                                placeholder="Masukkan Penerbit buku" value="{{ old('penerbit', $buku->publish_name) }}"
                                 id="penerbit" />
                             @error('penerbit')
                                 <div class="invalid-feedback">
@@ -115,23 +115,8 @@
                         <div class="col-xl-10">
                             <input type="text" name="tahun" class="form-control @error('tahun') is-invalid @enderror"
                                 id="tahunterbitpicker" placeholder="Masukkan tahun terbit"
-                                value="{{ old('tahun', $buku->tahun_terbit) }}" />
+                                value="{{ old('tahun', $buku->publish_year) }}" />
                             @error('tahun')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-                        </div>
-                    </div>
-                    {{-- jumlah buku --}}
-                    <div class="row mb-3">
-                        <label for="jumlah" class="col-xl-2 col-form-label fw-bold">Jumlah Buku <sup
-                                class="text-danger">*</sup></label>
-                        <div class="col-xl-10">
-                            <p class="m-0 mb-1">Buku Dipinjam: <span class="fw-bold">{{ $buku->buku_dipinjam }}</span></p>
-                            <input type="number" name="jumlah" class="form-control @error('jumlah') is-invalid @enderror"
-                                placeholder="Masukkan jumlah buku" value="{{ old('jumlah', $buku->jumlah_buku) }}" />
-                            @error('jumlah')
                                 <div class="invalid-feedback">
                                     {{ $message }}
                                 </div>
@@ -145,8 +130,8 @@
                         <div class="col-xl-10">
                             <div class="row">
                                 <div class="col-xl-2 text-center">
-                                    <img src="{{ asset('img/cover/' . $buku->cover) }}" alt="Cover Buku"
-                                        class="img-fluid" style="max-width: 100px;">
+                                    <img src="{{ asset('img/cover/' . $buku->image) }}" alt="Cover Buku" class="img-fluid"
+                                        style="max-width: 100px;">
                                 </div>
                                 <div class="col-xl-10">
                                     <small class="text-danger">Ekstensi file: JPG/JPEG/PNG</small>

@@ -33,10 +33,10 @@
         <div class="overlay"></div>
         <div class="col-xl-6 m-auto text-center">
             <a href="/" class="text-decoration-none">
-                <img src="{{ asset('img/brand/brand.png') }}" alt="Brand" class="img-fluid rounded-circle mb-3"
+                <img src="{{ asset('img/brand/ubt-logo.webp') }}" alt="Brand" class="img-fluid rounded-circle mb-3"
                     style="max-width: 90px;">
             </a>
-            <h2 class="mb-3 text-light">Perpustakaan Stikes Columbia Asia</h2>
+            <h2 class="mb-3 text-light">{{ env('APP_NAME') }}</h2>
             <p class="lead m-0 text-light">Selamat datang di perpustakaan kami</p>
             <p class="lead mb-0 text-light">Temukan buku-buku favorit Anda disini!</p>
         </div>
@@ -54,13 +54,13 @@
                         <table class="table not-va" id="datatabledaftarbuku" style="width: 100%;">
                             <thead>
                                 <tr>
-                                    <th scope="col">No</th>
-                                    <th scope="col">Judul</th>
-                                    <th scope="col" width="100">Kategori Buku</th>
-                                    <th scope="col" width="100">Penulis</th>
-                                    <th scope="col" width="100">Tahun Terbit</th>
-                                    <th scope="col" width="100">Jumlah Buku</th>
                                     <th scope="col"></th>
+                                    <th scope="col">JUDUL</th>
+                                    <th scope="col" width="100">KATEGORI</th>
+                                    <th scope="col" width="100">PENULIS</th>
+                                    <th scope="col" width="100">PENERBIT</th>
+                                    <th scope="col" width="100">TAHUN TERBIT</th>
+                                    <th scope="col" width="100">JUMLAH BUKU</th>
                                 </tr>
                             </thead>
                         </table>
@@ -83,7 +83,7 @@
                     dataType: "json",
                 },
                 columns: [{
-                        data: "no"
+                        data: "aksi",
                     },
                     {
                         data: "judul",
@@ -97,15 +97,16 @@
                         className: "text-center"
                     },
                     {
+                        data: "penerbit",
+                        className: "text-center"
+                    },
+                    {
                         data: "tahun_terbit",
                         className: "text-center"
                     },
                     {
                         data: "jumlah_buku",
                         className: "text-center"
-                    },
-                    {
-                        data: "aksi",
                     },
                 ],
                 scrollX: true,

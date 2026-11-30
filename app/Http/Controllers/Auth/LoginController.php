@@ -12,27 +12,42 @@ class LoginController extends Controller
 {
     public function index()
     {
-        if (! Auth::check()) {
-            return response()->json([
-                'success' => false,
-                'status' => 401,
-                'message' => 'Unauthorized',
-            ], 401);
-        }
-
-        return redirect()->route('dashboard');
+        $data = [
+            'judul' => 'Login',
+        ];
+        return view('contents.auth.login', $data);
     }
-
-    public function logout(Request $request)
+    public function authenticate()
     {
-        if (Auth::check()) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+        $validator = Validator::make(request()->all(), [
+            'username' => 'required',
+            'password' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()
+                ->back()
+                ->withErrors($validator)
+                ->withInput()->with('messageFailed', 'Opps, Login gagal!');
         }
 
-        $logoutLink = config('services.sidara.url') . '/sso/logout?redirect_uri=' . urlencode(url('/'));
+        $username = htmlspecialchars($_POST['username'], true);
 
-        return redirect()->away($logoutLink);
+        if (User::where('username', $username)->exists()) {
+            $user = User::where('username', $username)->first();
+
+            if (Auth::attempt([
+                'email' => $user->email,
+                'password' => $_POST['password']
+            ])) {
+
+                request()->session()->regenerate();
+
+                return redirect()->route('dashboard');
+            }
+
+            return back()->with('messageFailed', 'Opps, Login gagal!');
+        }
+        return back()->with('messageFailed', 'Opps, Login gagal!');
     }
 }

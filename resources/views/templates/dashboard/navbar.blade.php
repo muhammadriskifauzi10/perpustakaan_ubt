@@ -1,8 +1,8 @@
 <nav class="sb-topnav navbar navbar-expand navbar-dark" id="nav">
     <!-- Navbar Brand-->
     <a class="navbar-brand ps-3 d-flex align-items-center gap-2" href="/" target="_blank">
-        <img src="{{ asset('img/brand/brand.png') }}" alt="Logo" width="30" height="30">
-        <strong>STIKes Columbia Asia</strong>
+        <img src="{{ asset('img/brand/ubt-logo.webp') }}" alt="Logo" width="30" height="30">
+        <strong>{{ env('APP_NAME') }}</strong>
     </a>
     <!-- Sidebar Toggle-->
     <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!">

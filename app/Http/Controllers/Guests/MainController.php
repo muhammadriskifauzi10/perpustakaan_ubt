@@ -19,36 +19,47 @@ class MainController extends Controller
 
         return view('contents.guests.daftarbuku.main', $data);
     }
+
     public function datatabledaftarbuku()
     {
-        $daftarbuku = Buku::orderBy('id', 'ASC')->get();
+        $daftarbuku = Buku::with([
+            'kategoribuku',
+            'penulisbuku',
+            'penerbitbuku'
+        ])
+            ->orderBy('id', 'DESC')
+            ->where('status', 1)
+            ->get();
 
         $output = [];
-        $no = 1;
+
         foreach ($daftarbuku as $row) {
+
             $aksi = '
-            <div class="d-flex align-items-center justify-content-center gap-1">
-                <a href="' . route('detailbuku', encrypt($row->id)) . '" class="btn btn-warning d-flex align-items-center gap-2 fw-bold" style="width: 140px;">
-                    <i class="fa fa-eye"></i>
-                    Detail Buku
-                </a>
-            </div>
+                <div class="d-flex align-items-center justify-content-center gap-1">
+                    <a href="' . route('detailbuku', encrypt($row->id)) . '" class="btn btn-warning d-flex align-items-center gap-2 fw-bold">
+                        <i class="fa fa-eye"></i>
+                    </a>
+                </div>
             ';
 
             $output[] = [
-                'no' => $no++,
-                'judul' => $row->judul ? ucwords($row->judul) : "-",
-                'kategori' => ucwords($row->kategoribukus->nama),
-                'penulis' => $row->penulis ? $row->penulis : "-",
-                'tahun_terbit' => $row->tahun_terbit ? $row->tahun_terbit : "-",
-                'jumlah_buku' => $row->jumlah_buku ? $row->jumlah_buku : "-",
-                'aksi' => $aksi,
+                'aksi'          => $aksi,
+                'judul'         => $row->title ? ucwords($row->title) : '',
+                'penulis'       => $row->penulisbuku->nama ?? $row->author ?? '',
+                'penerbit'      => $row->penerbitbuku->nama ?? '',
+                'kategori'      => $row->kategoribuku->nama ?? '',
+                'tahun_terbit'  => $row->publish_year ?? '',
+                'jumlah_buku'   => $row->jumlah_buku ?? 0,
+                'buku_dipinjam' => $row->buku_dipinjam ?? 0,
             ];
         }
+
         return response()->json([
             'data' => $output
         ]);
     }
+
     public function show($id)
     {
         $id = decrypt($id);

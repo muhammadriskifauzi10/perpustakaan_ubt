@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class kategoribuku extends Model
 {
-    protected $table = 'kategoribukus';
+    protected $table = 'kategoribuku';
     protected $primaryKey = 'id';
-    public $timestamps = true;
+    public $timestamps = false;
+
+    protected $fillable = [
+        'nama',
+    ];
 }

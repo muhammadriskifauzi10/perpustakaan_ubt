@@ -7,14 +7,38 @@ use Illuminate\Database\Eloquent\Model;
 
 class Buku extends Model
 {
-    protected $table = 'bukus';
-    protected $primaryKey = 'id';
-    public $timestamps = true;
+    use HasFactory;
 
-    public function kategoribukus()
+    protected $table = 'buku';
+
+    protected $primaryKey = 'id';
+
+    protected $fillable = [
+        'isbn_issn',
+        'kode_buku',
+        'title',
+        'kategoribuku_id',
+        'jumlah_buku',
+        'buku_dipinjam',
+        'author_id',
+        'publisher_id',
+        'publish_year',
+        'language_id',
+        'notes',
+        'image',
+        'status',
+    ];
+
+    public function kategoribuku()
     {
-        return $this->hasOne(Kategoribuku::class, 'id', 'kategoribuku_id')->withDefault([
-            'nama' => '-'
-        ]);
+        return $this->hasOne(Kategoribuku::class, 'id', 'kategoribuku_id');
+    }
+    public function penulisbuku()
+    {
+        return $this->hasOne(Penulis::class, 'id', 'author_id');
+    }
+    public function penerbitbuku()
+    {
+        return $this->hasOne(Penerbit::class, 'id', 'publisher_id');
     }
 }

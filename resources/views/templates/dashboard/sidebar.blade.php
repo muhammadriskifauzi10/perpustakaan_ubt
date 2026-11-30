@@ -2,6 +2,10 @@
     <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
         <div class="sb-sidenav-menu">
             <div class="nav">
+                <a class="nav-link {{ request()->is('dashboard*') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                    <div class="sb-nav-link-icon"><i class="fa fa-dot-circle-o"></i></div>
+                    Dashboard
+                </a>
                 @if (auth()->user()->role_id != 5 && auth()->user()->role_id != 6)
                     <div class="sb-sidenav-menu-heading">Bibliografi</div>
                     <a class="nav-link {{ request()->is('daftarbuku*') ? 'active' : '' }}"

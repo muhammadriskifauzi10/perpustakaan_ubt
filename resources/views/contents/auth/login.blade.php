@@ -15,7 +15,7 @@
                 <div class="card shadow-lg border-0 rounded-lg m-0">
                     <div class="card-body">
                         <a href="/" class="text-decoration-none">
-                            <h4 class="text-center font-weight-light my-4 text-primary">STIKES COLUMBIA ASIA</h4>
+                            <h4 class="text-center font-weight-light my-4 text-primary">{{ config('app.name') }}</h4>
                         </a>
                         <form action="{{ route('login') }}" method="POST" autocomplete="off">
                             @csrf
