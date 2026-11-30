@@ -36,18 +36,6 @@
                         <div class="sb-nav-link-icon"><i class="fa fa-dot-circle-o"></i></div>
                         Pengunjung
                     </a>
-                    @if (auth()->user()->role_id == 1)
-                        <div class="sb-sidenav-menu-heading">Manajemen Pengguna</div>
-                        <a class="nav-link {{ request()->is('role*') ? 'active' : '' }}" href="{{ route('role') }}">
-                            <div class="sb-nav-link-icon"><i class="fa fa-dot-circle-o"></i></div>
-                            Role
-                        </a>
-                        <a class="nav-link {{ request()->is('pengguna*') ? 'active' : '' }}"
-                            href="{{ route('pengguna') }}">
-                            <div class="sb-nav-link-icon"><i class="fa fa-dot-circle-o"></i></div>
-                            Pengguna
-                        </a>
-                    @endif
                 @endif
             </div>
         </div>

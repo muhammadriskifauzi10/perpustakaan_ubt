@@ -6,12 +6,6 @@
         <ol class="breadcrumb mb-4">
             <li class="breadcrumb-item active">{{ $judul }}</li>
         </ol>
-        <div class="mb-2">
-            <a href="{{ route('daftarbuku.tambah') }}" class="btn btn-primary">
-                <i class="fa fa-plus me-1"></i>
-                Buku
-            </a>
-        </div>
         <div class="card mb-4 border-1 border-primary">
             <div class="card-body">
                 <table class="table" id="datatableinventarisbuku" style="width: 100%">
