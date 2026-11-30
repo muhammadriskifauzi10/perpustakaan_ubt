@@ -6,6 +6,22 @@
         <ol class="breadcrumb mb-4">
             <li class="breadcrumb-item active">{{ $judul }}</li>
         </ol>
+        <div class="card mb-4 border-0" style="background-color: rgb(255 227 248)">
+            <div class="card-body">
+                <div class="row justify-content-center">
+                    {{-- buku --}}
+                    <div class="col-xl-6 mb-3">
+                        <label for="buku" class="form-label fw-bold">Buku</label>
+                        <select class="form-select form-select-2" name="buku" id="buku" style="width: 100%;">
+                            <option value="">Filter Buku</option>
+                            @foreach (\App\Models\Buku::all() as $row)
+                                <option value="{{ $row->id }}">{{ $row->title }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
         <div class="card mb-4 border-1 border-primary">
             <div class="card-body">
                 <table class="table" id="datatableinventarisbuku" style="width: 100%">
@@ -30,14 +46,18 @@
 
 @push('myscripts')
     <script>
+        var table
         $(document).ready(function() {
-            var datatableinventarisbuku = $("#datatableinventarisbuku").DataTable({
+            table = $("#datatableinventarisbuku").DataTable({
                 processing: true,
                 ajax: {
                     url: "{{ route('inventaris.datatabledaftarbuku') }}",
                     type: "POST",
                     // dataSrc: "",
                     dataType: "json",
+                    data: function(d) {
+                        d.buku = $("#buku").val();
+                    },
                 },
                 columns: [{
                         data: "nomor",
@@ -84,6 +104,10 @@
                 //     },
                 // }, ],
                 scrollX: true,
+            });
+
+            $("#buku").change(function() {
+                table.ajax.reload();
             });
         });
     </script>

@@ -25,11 +25,28 @@ class MainController extends Controller
     }
     public function datatabledaftarbuku()
     {
+        $jenis_buku = request()->input('jenis_buku');
+        $kategori = request()->input('kategori');
+        $penulis = request()->input('penulis');
+        $penerbit = request()->input('penerbit');
+
         $daftarbuku = Buku::with([
             'kategoribuku',
             'penulisbuku',
             'penerbitbuku'
         ])
+            ->when($jenis_buku, function ($query) use ($jenis_buku) {
+                $query->where('jenis_buku', $jenis_buku);
+            })
+            ->when($kategori, function ($query) use ($kategori) {
+                $query->where('kategoribuku_id', $kategori);
+            })
+            ->when($penulis, function ($query) use ($penulis) {
+                $query->where('author_id', $penulis);
+            })
+            ->when($penerbit, function ($query) use ($penerbit) {
+                $query->where('publisher_id', $penerbit);
+            })
             ->orderBy('id', 'DESC')->where('status', 1)->get();
 
         $output = [];
@@ -48,6 +65,7 @@ class MainController extends Controller
             $output[] = [
                 'aksi'          => $aksi,
                 'judul'         => $row->title ? ucwords($row->title) : '',
+                'jenis_buku'      => $row->jenis_buku ?? '',
                 'penulis'       => $row->penulisbuku->nama ?? $row->penulisbuku->nama ?? '',
                 'penerbit'      => $row->penerbitbuku->nama ?? '',
                 'kategori'      => $row->kategoribuku->nama ?? '',
@@ -81,6 +99,7 @@ class MainController extends Controller
         $kode_buku = request()->input('kode_buku');
         $kategori  = request()->input('kategori');
         $judul     = request()->input('judul');
+        $jenis_buku = request()->input('jenis_buku');
         $penulis   = request()->input('penulis');
         $penerbit  = request()->input('penerbit');
         $tahun     = request()->input('tahun');
@@ -159,6 +178,7 @@ class MainController extends Controller
                 'isbn_issn'       => $isbn,
                 'kode_buku'     => $kode_buku,
                 'title'           => $judul,
+                'jenis_buku'           => $jenis_buku,
                 'kategoribuku_id' => $kategori,
                 'author_id' => $penulis,
                 'publisher_id' => $penerbit,

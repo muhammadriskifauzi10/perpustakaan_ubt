@@ -17,6 +17,7 @@ class Buku extends Model
         'isbn_issn',
         'kode_buku',
         'title',
+        'jenis_buku',
         'kategoribuku_id',
         'jumlah_buku',
         'buku_dipinjam',

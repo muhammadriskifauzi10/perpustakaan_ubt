@@ -2,12 +2,25 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Peminjamman extends Model
 {
-    protected $table = 'peminjammen';
-    protected $primaryKey = 'id';
-    public $timestamps = true;
+    protected $table = 'peminjam';
+    protected $fillable = [
+        'no_transaksi',
+        'no_identitas',
+        'tanggal_pinjam',
+        'tanggal_kembali',
+        'status',
+    ];
+
+    public function detail()
+    {
+        return $this->hasMany(
+            PeminjamanDetail::class,
+            'no_transaksi',
+            'no_transaksi'
+        );
+    }
 }

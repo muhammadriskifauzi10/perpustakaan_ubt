@@ -9,7 +9,7 @@
         <div class="mb-2">
             <a href="{{ route('peminjamanbuku.tambahpeminjamanbuku') }}" class="btn btn-primary">
                 <i class="fa fa-plus me-1"></i>
-                Peminjaman Buku
+                Pinjam
             </a>
         </div>
         <div class="card mb-4 border-1 border-primary">
@@ -18,11 +18,13 @@
                     <thead>
                         <tr>
                             <th scope="col"></th>
-                            <th scope="col">Jenis Anggota</th>
-                            <th scope="col">Nama Peminjam</th>
-                            <th scope="col">NIDN/NIM</th>
-                            <th scope="col">Pinjam</th>
-                            <th scope="col"></th>
+                            <th scope="col">TANGGAL PINJAM</th>
+                            <th scope="col">NAMA</th>
+                            <th scope="col">NO IDENTITAS</th>
+                            <th scope="col">JUDUL BUKU</th>
+                            <th scope="col">JENIS</th>
+                            <th scope="col">TANGGAL PENGEMBALIAN</th>
+                            <th scope="col">STATUS</th>
                         </tr>
                     </thead>
                 </table>
@@ -43,22 +45,28 @@
                     dataType: "json",
                 },
                 columns: [{
-                        data: "no"
+                        data: "aksi"
                     },
                     {
-                        data: "jenis_anggota",
+                        data: "tanggal_pinjam",
                     },
                     {
-                        data: "nama_peminjam",
+                        data: "nama",
                     },
                     {
                         data: "no_identitas",
                     },
                     {
-                        data: "pinjam",
+                        data: "judul_buku",
                     },
                     {
-                        data: "aksi",
+                        data: "jenis",
+                    },
+                    {
+                        data: "tanggal_pengembalian",
+                    },
+                    {
+                        data: "status",
                     },
                 ],
                 scrollX: true,

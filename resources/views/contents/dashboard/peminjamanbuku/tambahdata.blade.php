@@ -2,88 +2,108 @@
 
 @section('contents')
     <div class="container-fluid">
-        <h1 class="mt-4">Tambah Peminjaman Buku</h1>
+        <h1 class="mt-4">{{ $judul }}</h1>
+
         <ol class="breadcrumb mb-4">
-            <li class="breadcrumb-item"><a href="{{ route('peminjamanbuku') }}">Peminjaman Buku</a></li>
-            <li class="breadcrumb-item active">Tambah Peminjaman Buku</li>
+            <li class="breadcrumb-item">
+                <a href="{{ route('peminjamanbuku') }}">Peminjaman</a>
+            </li>
+            <li class="breadcrumb-item active">{{ $judul }}</li>
         </ol>
+
         <div class="card mb-4 border-1 border-primary">
             <div class="card-body">
-                <form action="{{ route('peminjamanbuku.create') }}" method="POST" autocomplete="off">
+                <form action="{{ route('orderbuku.createorderbuku') }}" method="POST">
                     @csrf
-                    {{-- jenis anggota --}}
-                    <div class="row mb-3">
-                        <label for="jenis_anggota" class="col-xl-2 col-form-label fw-bold">Jenis Anggota <sup
-                                class="text-danger">*</sup></label>
-                        <div class="col-xl-10">
-                            <select name="jenis_anggota" class="form-select form-select-2" id="jenis_anggota"
-                                onchange="jenisAnggota()">
-                                <option selected>Jenis Anggota</option>
-                                <option value="Dosen">
-                                    Dosen</option>
-                                <option value="Mahasiswa">
-                                    Mahasiswa</option>
-                            </select>
-                            <span class="text-danger" id="jenis_anggota_error"></span>
-                        </div>
-                    </div>
 
-                    {{-- daftar anggota --}}
-                    <div class="row mb-3" id="daftar_anggota" style="display: none">
-                        <label for="no_identitas" class="col-xl-2 col-form-label fw-bold" id="label_no_identitas">
+                    {{-- Tanggal Pengembalian --}}
+                    <div class="row mb-3">
+                        <label class="col-xl-2 col-form-label fw-bold">
+                            Tanggal Pengembalian <sup class="text-danger">*</sup>
                         </label>
+
                         <div class="col-xl-10">
-                            <input type="text" name="no_identitas" class="form-control" id="no_identitas"
-                                oninput="onnoidentitas()" />
-                            <span class="text-danger" id="no_identitas_error"></span>
+                            <input type="date" name="tanggal_pengembalian"
+                                class="form-control @error('tanggal_pengembalian') is-invalid @enderror"
+                                value="{{ old('tanggal_pengembalian') }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}"
+                                required>
+
+                            @error('tanggal_pengembalian')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
                     </div>
 
-                    {{-- ISBN --}}
-                    <div class="row mb-3">
-                        <label for="isbn" class="col-xl-2 col-form-label fw-bold">ISBN <sup
-                                class="text-danger">*</sup></label>
-                        <div class="col-xl-10">
-                            <div class="mb-2">
-                                <button type="button" class="btn btn-primary" onclick="tambahpeminjamanbuku()"><i
-                                        class="fa fa-plus me-1"></i>
-                                    Tambah</button>
-                            </div>
-                            <input type="text" name="isbn" class="form-control"
-                                placeholder="Masukkan ISBN / Scan bercode ISBN" id="isbn"
-                                oninput="getdatabukufromisbn()" />
-                            <span class="text-danger" id="isbn_error"></span>
-                        </div>
-                    </div>
-                    {{-- data ISBN --}}
-                    <div class="row justify-content-end" id="data-buku">
+                    <hr>
+
+                    {{-- Daftar Buku --}}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">DAFTAR BUKU</h5>
+
+                        <button type="button" class="btn btn-primary btn-sm" id="tambah-buku">
+                            <i class="fa fa-plus me-1"></i> Tambah Buku
+                        </button>
                     </div>
 
-                    <div class="row justify-content-end">
-                        <div class="col-xl-10 mb-3">
-                            <div class="table-responsive">
-                                <table class="table table-success m-0">
-                                    <thead>
-                                        <tr>
-                                            <th>Judul Buku</th>
-                                            <th>Kategori Buku</th>
-                                            <th>Penulis</th>
-                                            <th>Tahun Terbit</th>
-                                            <th>Tanggal Pinjam</th>
-                                            <th>Tanggal Kembali</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="data-peminjamanbuku">
-                                        <tr>
-                                            <td colspan="7" style="text-align: center;">Peminjaman Buku Masih Kosong</th>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                    <div id="daftar-buku">
+
+                        @php
+                            $oldBuku = old('buku', ['']);
+                            $oldJumlah = old('jumlah_buku', [1]);
+                        @endphp
+
+                        @foreach ($oldBuku as $index => $buku)
+                            <div class="row mb-3 item-buku">
+                                <div class="col-xl-7">
+                                    <label class="form-label fw-bold">
+                                        Buku <sup class="text-danger">*</sup>
+                                    </label>
+
+                                    <select name="buku[]" class="form-select form-select-2" style="width: 100%" required>
+                                        <option value="">Pilih Buku</option>
+
+                                        @foreach (\App\Models\Buku::orderBy('id', 'DESC')->get() as $row)
+                                            <option value="{{ $row->id }}" {{ $buku == $row->id ? 'selected' : '' }}>
+                                                {{ ucwords($row->title) }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div class="col-xl-3">
+                                    <label class="form-label fw-bold">Jumlah Buku</label>
+
+                                    <input type="number" name="jumlah_buku[]" class="form-control" min="1"
+                                        value="{{ $oldJumlah[$index] ?? 1 }}" required>
+                                </div>
+
+                                <div class="col-xl-2 d-flex align-items-end">
+                                    <button type="button" class="btn btn-danger btn-hapus-buku w-100"
+                                        {{ count($oldBuku) == 1 ? 'disabled' : '' }}>
+                                        <i class="fa fa-trash"></i> Hapus
+                                    </button>
+                                </div>
                             </div>
-                        </div>
+                        @endforeach
+
                     </div>
+
+                    @error('buku')
+                        <div class="text-danger mb-2">{{ $message }}</div>
+                    @enderror
+
+                    @error('jumlah_buku')
+                        <div class="text-danger mb-2">{{ $message }}</div>
+                    @enderror
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="submit" class="btn btn-success" id="btn-submit-order">
+                            <i class="fa fa-send me-1"></i> Simpan Peminjaman
+                        </button>
+                    </div>
+
                 </form>
+
             </div>
         </div>
     </div>
@@ -91,233 +111,70 @@
 
 @push('myscripts')
     <script>
-        var peminjaman_detail = []
-
         $(document).ready(function() {
-            $("#btn-submit").on("click", function() {
-                $("#btn-submit").html(`
-                    <div class="spinner-border text-light" role="status">
-                        <span class="visually-hidden">Loading...</span>
-                        </div>
-                        `)
-                setTimeout(function() {
-                    $("#btn-submit").prop("disabled", true)
-                }, 1);
-            })
-        })
+            function updateTombolHapus() {
+                let total = $('.item-buku').length;
 
-        function jenisAnggota() {
-            peminjaman_detail = [];
-
-            loadData()
-
-            const jenis_anggota = $("#jenis_anggota").val()
-
-            if (jenis_anggota == "Dosen") {
-                $("#daftar_anggota").show()
-
-                $("#label_no_identitas").html(`
-                NIDN
-                <sup class="text-danger">*</sup>
-                `)
-                $("#no_identitas").attr('placeholder', 'Masukkan NIDN Dosen')
-            } else if (jenis_anggota == "Mahasiswa") {
-                $("#daftar_anggota").show()
-
-                $("#label_no_identitas").html(`
-                NIM
-                <sup class="text-danger">*</sup>
-                `)
-                $("#no_identitas").attr('placeholder', 'Masukkan NIM Mahasiswa')
-            } else {
-                $("#daftar_anggota").hide()
-
-                $("#no_identitas").removeClass("is-invalid")
-                $("#no_identitas_error").text("")
+                $('.btn-hapus-buku').prop('disabled', total <= 1);
             }
-        }
 
-        function onnoidentitas() {
-            peminjaman_detail = [];
+            $('#tambah-buku').on('click', function() {
+                let html = `
+                <div class="row mb-3 item-buku">
+                    <div class="col-xl-7">
+                        <label class="form-label fw-bold">
+                            Buku <sup class="text-danger">*</sup>
+                        </label>
 
-            loadData()
-        }
+                        <select name="buku[]" class="form-select form-select-2"
+                            style="width: 100%" required>
+                            <option value="">Pilih Buku</option>
+                            @foreach (\App\Models\Buku::orderBy('id', 'DESC')->get() as $row)
+                                <option value="{{ $row->id }}">
+                                    {{ addslashes(ucwords($row->title)) }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
 
-        function getdatabukufromisbn() {
-            const formdata = new FormData()
-            formdata.append('isbn', $("#isbn").val())
+                    <div class="col-xl-3">
+                        <label class="form-label fw-bold">Jumlah Buku</label>
+                        <input type="number" name="jumlah_buku[]"
+                            class="form-control" min="1" value="1" required>
+                    </div>
 
-            $.ajax({
-                url: "{{ route('getdatabukufromisbn') }}",
-                type: "POST",
-                data: formdata,
-                processData: false,
-                contentType: false,
-                success: function(response) {
-                    if (response.status === 200) {
-                        $("#isbn").removeClass("is-invalid")
-                        $("#isbn").next().text("")
-                        $("#data-buku").html(response.data['dataHTML'].trim())
-                    } else {
-                        $("#data-buku").empty()
-                    }
-                },
+                    <div class="col-xl-2 d-flex align-items-end">
+                        <button type="button"
+                            class="btn btn-danger btn-hapus-buku w-100">
+                            <i class="fa fa-trash"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+            `;
+
+                $('#daftar-buku').append(html);
+
+                $(".form-select-2").select2({
+                    theme: "bootstrap-5",
+                    // selectionCssClass: "select2--small",
+                    // dropdownCssClass: "select2--small",
+                });
+                updateTombolHapus();
             });
-        }
 
-        function tambahpeminjamanbuku() {
-            const formdata = new FormData()
-            formdata.append('jenis_anggota', $("#jenis_anggota").val())
-            formdata.append('no_identitas', $("#no_identitas").val())
-            formdata.append('isbn', $("#isbn").val())
-
-            $.ajax({
-                url: "{{ route('getdatabukufromisbnpeminjamanbuku') }}",
-                type: "POST",
-                data: formdata,
-                processData: false,
-                contentType: false,
-                success: function(response) {
-                    if (response.status === 200) {
-                        $("#no_identitas").removeClass("is-invalid")
-                        $("#no_identitas_error").text("")
-
-                        $("#isbn").val("")
-                        $("#isbn").removeClass("is-invalid")
-                        $("#isbn_error").text("")
-
-                        Swal.fire({
-                            text: response.message,
-                            icon: "success"
-                        });
-
-                        // $("#data-buku").html(response.data['dataHTML'].trim())
-                        $("#data-buku").empty()
-                        peminjaman_detail.push(response.data['databuku']);
-                        loadData()
-
-                    } else if (response.status === 422) {
-                        // jenis anggota
-                        if (response.message.hasOwnProperty('jenis_anggota_error')) {
-                            $("#jenis_anggota").addClass("is-invalid")
-                            $("#jenis_anggota_error").text(response.message['jenis_anggota_error'])
-                        } else {
-                            $("#jenis_anggota").removeClass("is-invalid")
-                            $("#jenis_anggota_error").text("")
-                        }
-
-                        // no identitas
-                        if (response.message.hasOwnProperty('no_identitas_error')) {
-                            $("#no_identitas").addClass("is-invalid")
-                            $("#no_identitas_error").text(response.message['no_identitas_error'])
-                        } else {
-                            $("#no_identitas").removeClass("is-invalid")
-                            $("#no_identitas_error").text("")
-                        }
-
-                        // isbn
-                        if (response.message.hasOwnProperty('isbn_error')) {
-                            $("#isbn").addClass("is-invalid")
-                            $("#isbn_error").text(response.message['isbn_error'])
-                        } else {
-                            $("#isbn").removeClass("is-invalid")
-                            $("#isbn_error").text("")
-                        }
-                    } else {
-                        $("#no_identitas").removeClass("is-invalid")
-                        $("#no_identitas_error").text("")
-                    }
-                },
+            $(document).on('click', '.btn-hapus-buku', function() {
+                $(this).closest('.item-buku').remove();
+                updateTombolHapus();
             });
-        }
 
-        function batalkanpeminjamanbuku(id) {
-            Swal.fire({
-                title: 'Anda yakin ingin membatalkan peminjaman buku ini?',
-                text: "Anda tidak akan dapat mengembalikan ini!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#198754',
-                cancelButtonColor: '#dc3545',
-                confirmButtonText: 'Ya, batalkan!',
-                cancelButtonText: 'Tidak, batal!'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    const formdata = new FormData()
-                    formdata.append('id', id)
+            updateTombolHapus();
 
-                    $.ajax({
-                        url: "{{ route('peminjamanbuku.destroy') }}",
-                        type: "POST",
-                        data: formdata,
-                        processData: false,
-                        contentType: false,
-                        success: function(response) {
-                            if (response.status === 200) {
-                                Swal.fire({
-                                    text: response.message,
-                                    icon: "success"
-                                });
+            $('form').on('submit', function() {
+                $('#btn-submit-order')
+                    .prop('disabled', true)
+                    .html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
+            });
 
-                                const filter_data = peminjaman_detail.filter(value => value.id !==
-                                    parseInt(id))
-
-                                peminjaman_detail = [];
-
-                                peminjaman_detail = filter_data
-
-                                loadData()
-
-                                $("#no_identitas").removeClass("is-invalid")
-                                $("#no_identitas_error").text("")
-
-                                $("#isbn").val("")
-                                $("#isbn").removeClass("is-invalid")
-                                $("#isbn_error").text("")
-
-                                $("#data-buku").empty()
-                            } else {
-                                Swal.fire({
-                                    text: response.message,
-                                    icon: "error"
-                                });
-                            }
-                        },
-                    });
-                }
-            })
-        }
-
-        function loadData() {
-            $("#data-peminjamanbuku").empty()
-
-            if (peminjaman_detail.length > 0) {
-                peminjaman_detail.map(value => {
-                    $("#data-peminjamanbuku").append(
-                        `
-                        <tr>
-                            <td>${value.judul}</td>
-                            <td>${value.kategori_nama}</td>
-                            <td>${value.penulis}</td>
-                            <td>${value.tahun_terbit}</td>
-                            <td>${value.tanggal_pinjam}</td>
-                            <td>${value.tanggal_kembali}</td>
-                            <td>
-                                <button type="button" class="btn btn-danger d-flex align-items-center justify-content-center" onclick="batalkanpeminjamanbuku(\'${value.id}\')" style="width: 110px;"><i class="fa fa-refresh me-1"></i> Batalkan</button>
-                            </td>
-                        </tr>
-                        `
-                    )
-                })
-            } else {
-                $("#data-peminjamanbuku").append(
-                    `
-                    <tr>
-                        <td colspan="7" style="text-align: center;">Peminjaman Buku Masih Kosong</th>
-                    </tr>
-                    `
-                )
-            }
-        }
+        });
     </script>
 @endpush

@@ -12,37 +12,54 @@ class MainController extends Controller
     public function index()
     {
         $data = [
-            'judul' => 'Peminjaman Buku'
+            'judul' => 'Tambah Peminjaman Buku'
         ];
 
         return view('contents.dashboard.peminjamanbuku.main', $data);
     }
     public function datatablepeminjamanbuku()
     {
-        $peminjamanbuku = Peminjamman::orderBy('created_at', 'DESC')->get();
+        $peminjamanbuku = Peminjamman::with('detail')
+            ->orderBy('created_at', 'DESC')
+            ->get();
 
         $output = [];
         $no = 1;
+
         foreach ($peminjamanbuku as $row) {
             $aksi = '
             <div class="d-flex align-items-center justify-content-center gap-1">
-                <a href="' . route('peminjamanbuku.detail', encrypt($row->id)) . '" class="btn btn-warning d-flex align-items-center">
+                <button type="button" class="btn btn-primary btn-sm"
+                    onclick="onDetail(\'' . $row->no_transaksi . '\')">
                     <i class="fa fa-eye"></i>
-                </a>
+                </button>
             </div>
-            ';
+        ';
 
             $output[] = [
-                'no' => $no++,
-                'jenis_anggota' => $row->jenis_anggota,
-                'nama_peminjam' => $row->nama_peminjam,
-                'no_identitas' => $row->no_identitas,
-                'pinjam' => Peminjamandetail::where('no_identitas', $row->no_identitas)->where('status', 1)->get()->count() . " Buku",
                 'aksi' => $aksi,
+                'no_transaksi' => $row->no_transaksi,
+                'tanggal_pinjam' => Carbon::parse($row->tanggal_pinjam)->format('d-m-Y H:i'),
+                'nama' => "Testing",
+                'no_identitas' => $row->no_identitas,
+                'judul_buku' => $row->buku->title,
+                'jenis' => $row->buku->jenis_buku,
+                'pinjam' => $row->detail->count() . ' Buku',
+                'tanggal_pinjam' => Carbon::parse($row->tanggal_kembali)->format('d-m-Y H:i'),
+                'status' => 1,
             ];
         }
+
         return response()->json([
             'data' => $output
         ]);
+    }
+    public function tambah()
+    {
+        $data = [
+            'judul' => 'Tambah Peminjaman Buku',
+        ];
+
+        return view('contents.dashboard.peminjamanbuku.tambahdata', $data);
     }
 }

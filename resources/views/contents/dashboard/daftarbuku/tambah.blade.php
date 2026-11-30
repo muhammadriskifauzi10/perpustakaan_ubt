@@ -116,6 +116,26 @@
                                 </div>
                             </div>
 
+                            {{-- jenis buku --}}
+                            <div class="row mb-3">
+                                <label for="jenis_buku" class="col-xl-2 col-form-label fw-bold">
+                                    Jenis Buku <sup class="text-danger">*</sup>
+                                </label>
+
+                                <div class="col-xl-10">
+                                    <select name="jenis_buku"
+                                        class="form-select form-select-2 @error('jenis_buku') is-invalid @enderror"
+                                        style="width: 100%" id="jenis_buku">
+                                        <option value="Fiksi">Fiksi</option>
+                                        <option value="Non Fiksi">Non Fiksi</option>
+                                    </select>
+
+                                    @error('jenis_buku')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
                             {{-- kategori --}}
                             <div class="row mb-3">
                                 <label for="kategori" class="col-xl-2 col-form-label fw-bold">

@@ -21,9 +21,14 @@ class MainController extends Controller
     }
     public function datatabledaftarbuku()
     {
+        $buku = request()->input('buku');
+
         $daftarbuku = Iteminventaris::with([
             'buku',
         ])
+            ->when($buku, function ($query) use ($buku) {
+                $query->where('buku_id', $buku);
+            })
             ->orderBy('id', 'DESC')->get();
 
         $output = [];

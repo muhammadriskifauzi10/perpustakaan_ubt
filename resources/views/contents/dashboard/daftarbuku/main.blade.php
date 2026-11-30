@@ -6,7 +6,52 @@
         <ol class="breadcrumb mb-4">
             <li class="breadcrumb-item active">{{ $judul }}</li>
         </ol>
-        <div class="mb-2">
+        <div class="card mb-4 border-0" style="background-color: rgb(255 227 248)">
+            <div class="card-body">
+                <div class="row justify-content-center">
+                    {{-- jenis buku --}}
+                    <div class="col-xl-2 mb-3">
+                        <label for="jenis_buku" class="form-label fw-bold">Jenis Buku</label>
+                        <select class="form-select form-select-2" name="jenis_buku" id="jenis_buku" style="width: 100%;">
+                            <option value="">Filter Jenis Buku</option>
+                            <option value="Fiksi">Fiksi</option>
+                            <option value="Non Fiksi">Non Fiksi</option>
+                        </select>
+                    </div>
+                    {{-- kategori --}}
+                    <div class="col-xl-2 mb-3">
+                        <label for="kategori" class="form-label fw-bold">Kategori Buku</label>
+                        <select class="form-select form-select-2" name="kategori" id="kategori" style="width: 100%;">
+                            <option value="">Filter Kategori Buku</option>
+                            @foreach (\App\Models\Kategoribuku::all() as $row)
+                                <option value="{{ $row->id }}">{{ $row->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    {{-- penulis --}}
+                    <div class="col-xl-2 mb-3">
+                        <label for="penulis" class="form-label fw-bold">Penulis Buku</label>
+                        <select class="form-select form-select-2" name="penulis" id="penulis" style="width: 100%;">
+                            <option value="">Filter Penulis Buku</option>
+                            @foreach (\App\Models\Penulis::all() as $row)
+                                <option value="{{ $row->id }}">{{ $row->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    {{-- penerbit --}}
+                    <div class="col-xl-2 mb-3">
+                        <label for="penerbit" class="form-label fw-bold">Penerbit Buku</label>
+                        <select class="form-select form-select-2" name="penerbit" id="penerbit" style="width: 100%;">
+                            <option value="">Filter Penerbit Buku</option>
+                            @foreach (\App\Models\Penerbit::all() as $row)
+                                <option value="{{ $row->id }}">{{ $row->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mb-4">
             <a href="{{ route('daftarbuku.tambah') }}" class="btn btn-primary">
                 <i class="fa fa-plus me-1"></i>
                 Buku
@@ -19,11 +64,13 @@
                         <tr>
                             <th scope="col"></th>
                             <th scope="col">JUDUL</th>
-                            <th scope="col" width="100">KATEGORI</th>
-                            <th scope="col" width="100">PENULIS</th>
-                            <th scope="col" width="100">PENERBIT</th>
-                            <th scope="col" width="100">TAHUN TERBIT</th>
-                            <th scope="col" width="100">JUMLAH BUKU</th>
+                            <th scope="col">JENIS</th>
+                            <th scope="col">KATEGORI</th>
+                            <th scope="col">PENULIS</th>
+                            <th scope="col">PENERBIT</th>
+                            <th scope="col">TAHUN TERBIT</th>
+                            <th scope="col">JUMLAH BUKU</th>
+                            <th scope="col">BUKU DIPINJAM</th>
                         </tr>
                     </thead>
                 </table>
@@ -34,40 +81,49 @@
 
 @push('myscripts')
     <script>
+        var table
         $(document).ready(function() {
-            var datatabledaftarbuku = $("#datatabledaftarbuku").DataTable({
+            table = $("#datatabledaftarbuku").DataTable({
                 processing: true,
                 ajax: {
                     url: "{{ route('daftarbuku.datatabledaftarbuku') }}",
                     type: "POST",
                     // dataSrc: "",
                     dataType: "json",
+                    data: function(d) {
+                        d.jenis_buku = $("#jenis_buku").val();
+                        d.kategori = $("#kategori").val();
+                        d.penulis = $("#penulis").val();
+                        d.penerbit = $("#penerbit").val();
+                    },
                 },
                 columns: [{
                         data: "aksi",
                     },
                     {
                         data: "judul",
+                        className: "text-left"
+                    },
+                    {
+                        data: "jenis_buku",
                     },
                     {
                         data: "kategori",
-                        className: "text-center"
                     },
                     {
                         data: "penulis",
-                        className: "text-center"
                     },
                     {
                         data: "penerbit",
-                        className: "text-center"
                     },
                     {
                         data: "tahun_terbit",
-                        className: "text-center"
                     },
                     {
                         data: "jumlah_buku",
-                        className: "text-center"
+                    },
+                    {
+                        data: "buku_dipinjam",
                     },
                 ],
                 // dom: "lBfrtip",
@@ -84,8 +140,11 @@
                 // }, ],
                 scrollX: true,
             });
-        });
 
+            $("#jenis_buku, #kategori, #penulis, #penerbit").change(function() {
+                table.ajax.reload();
+            });
+        });
         // function hapusbuku(id) {
         //     Swal.fire({
         //         title: 'Anda yakin ingin hapus buku ini?',

@@ -18,17 +18,11 @@
                         <div class="sb-nav-link-icon"><i class="fa fa-dot-circle-o"></i></div>
                         Daftar Buku inventaris
                     </a>
-                    <div class="sb-sidenav-menu-heading">Anggota</div>
-                    <a class="nav-link {{ request()->is('daftaranggota*') ? 'active' : '' }}"
-                        href="{{ route('daftaranggota') }}">
-                        <div class="sb-nav-link-icon"><i class="fa fa-dot-circle-o"></i></div>
-                        Daftar Anggota
-                    </a>
                     <div class="sb-sidenav-menu-heading">Sirkulasi</div>
                     <a class="nav-link {{ request()->is('peminjamanbuku*') ? 'active' : '' }}"
                         href="{{ route('peminjamanbuku') }}">
                         <div class="sb-nav-link-icon"><i class="fa fa-dot-circle-o"></i></div>
-                        Peminjaman Buku
+                        Peminjaman
                     </a>
                     <div class="sb-sidenav-menu-heading">Laporan</div>
                     <a class="nav-link {{ request()->is('pengunjung*') ? 'active' : '' }}"

@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Dashboard\MainController as MaindashboardController;
-use App\Http\Controllers\Dashboard\Daftaranggota\MainController as DaftaranggotaMainController;
 use App\Http\Controllers\Dashboard\Daftarbuku\MainController as DaftarbukuMainController;
 use App\Http\Controllers\Dashboard\Inventaris\MainController as InventarisDaftarbukuMainController;
 use App\Http\Controllers\Dashboard\pengguna\PenggunaController;
@@ -64,31 +63,14 @@ Route::group(['middleware' => 'auth'], function () {
     // hapus buku
     Route::post('/daftarbuku/hapusbuku', [DaftarbukuMainController::class, 'destroy'])->name('daftarbuku.destroy');
 
-    // anggota
-    // daftar anggota
-    Route::get('/daftaranggota', [DaftaranggotaMainController::class, 'index'])->name('daftaranggota');
-    Route::post('/daftaranggota/datatabledaftaranggota', [DaftaranggotaMainController::class, 'datatabledaftaranggota'])->name('daftaranggota.datatabledaftaranggota');
-    Route::get('/daftaranggota/tambahdaftarnggota', [DaftaranggotaMainController::class, 'tambahdaftaranggota'])->name('daftaranggota.tambahdaftaranggota');
-    Route::post('/daftaranggota/tambahdaftarnggota', [DaftaranggotaMainController::class, 'create'])->name('daftaranggota.create');
-    Route::get('/daftaranggota/edit/{id}', [DaftaranggotaMainController::class, 'edit'])->name('daftaranggota.edit');
-    Route::put('/daftaranggota/update/{id}', [DaftaranggotaMainController::class, 'update'])->name('daftaranggota.update');
-
     // sirkulasi
     // peminjaman buku
     Route::get('/peminjamanbuku', [PeminjamanbukuMainController::class, 'index'])->name('peminjamanbuku');
     Route::post('/peminjamanbuku/datatablepeminjamanbuku', [PeminjamanbukuMainController::class, 'datatablepeminjamanbuku'])->name('peminjamanbuku.datatablepeminjamanbuku');
-    // tambah peminjaman buku & kategori peminjaman buku
-    Route::get('/peminjamanbuku/tambahpeminjamanbuku', [TambahpeminjamanbukuController::class, 'index'])->name('peminjamanbuku.tambahpeminjamanbuku');
-    Route::post('/peminjamanbuku/tambahpeminjamanbuku', [TambahpeminjamanbukuController::class, 'create'])->name('peminjamanbuku.create');
-    Route::post('/getdatabukufromisbn', [TambahpeminjamanbukuController::class, 'getdatabukufromisbn'])->name('getdatabukufromisbn');
-    Route::post('/getdatabukufromisbnpeminjamanbuku', [TambahpeminjamanbukuController::class, 'getdatabukufromisbnpeminjamanbuku'])->name('getdatabukufromisbnpeminjamanbuku');
+    Route::get('/peminjamanbuku/tambahpeminjamanbuku', [PeminjamanbukuMainController::class, 'tambah'])->name('peminjamanbuku.tambahpeminjamanbuku');
     // detail buku
-    Route::get('/peminjamanbuku/detail/{id}', [EditpeminjamanbukuController::class, 'show'])->name('peminjamanbuku.detail');
-    Route::post('/peminjamanbuku/datatabledetailpeminjamanbuku', [EditpeminjamanbukuController::class, 'datatabledetailpeminjamanbuku'])->name('peminjamanbuku.datatabledetailpeminjamanbuku');
-    Route::post('/peminjamanbuku/confirmpengembalianbuku', [EditpeminjamanbukuController::class, 'confirmpengembalianbuku'])->name('peminjamanbuku.confirmpengembalianbuku');
-    Route::post('/peminjamanbuku/confirmperpanjangpengembalianbuku', [EditpeminjamanbukuController::class, 'confirmperpanjangpengembalianbuku'])->name('peminjamanbuku.confirmperpanjangpengembalianbuku');
-    // hapus buku
-    Route::post('/peminjamanbuku/hapusbuku', [HapuspeminjamanbukuController::class, 'destroy'])->name('peminjamanbuku.destroy');
+    // Route::post('/peminjamanbuku/confirmpengembalianbuku', [EditpeminjamanbukuController::class, 'confirmpengembalianbuku'])->name('peminjamanbuku.confirmpengembalianbuku');
+    // Route::post('/peminjamanbuku/confirmperpanjangpengembalianbuku', [EditpeminjamanbukuController::class, 'confirmperpanjangpengembalianbuku'])->name('peminjamanbuku.confirmperpanjangpengembalianbuku');
 
     // inventaris
     // daftar buku
