@@ -31,4 +31,8 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'sidara' => [
+        'url' => env('SIDARA_URL', 'https://sidara.ubtsu.ac.id'),
+    ],
+
 ];
