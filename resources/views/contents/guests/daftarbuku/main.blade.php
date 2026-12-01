@@ -38,7 +38,16 @@
             </a>
             <h2 class="mb-3 text-light">{{ env('APP_NAME') }}</h2>
             <p class="lead m-0 text-light">Selamat datang di perpustakaan kami</p>
-            <p class="lead mb-0 text-light">Temukan buku-buku favorit Anda disini!</p>
+            <p class="lead mb-3 text-light">Temukan buku-buku favorit Anda disini!</p>
+
+            @if (session('error'))
+                <div class="alert alert-danger py-2" role="alert">{{ session('error') }}</div>
+            @endif
+
+            <a href="{{ \App\Http\Middleware\Sso::getLoginLink() }}" class="btn btn-light px-4">
+                <i class="fa fa-sign-in-alt me-2"></i>
+                Masuk dengan SSO UBT
+            </a>
         </div>
     </div>
 
@@ -79,35 +88,16 @@
                 ajax: {
                     url: "{{ route('datatabledaftarbuku') }}",
                     type: "POST",
-                    // dataSrc: "",
                     dataType: "json",
                 },
-                columns: [{
-                        data: "aksi",
-                    },
-                    {
-                        data: "judul",
-                    },
-                    {
-                        data: "kategori",
-                        className: "text-center"
-                    },
-                    {
-                        data: "penulis",
-                        className: "text-center"
-                    },
-                    {
-                        data: "penerbit",
-                        className: "text-center"
-                    },
-                    {
-                        data: "tahun_terbit",
-                        className: "text-center"
-                    },
-                    {
-                        data: "jumlah_buku",
-                        className: "text-center"
-                    },
+                columns: [
+                    { data: "aksi" },
+                    { data: "judul" },
+                    { data: "kategori", className: "text-center" },
+                    { data: "penulis", className: "text-center" },
+                    { data: "penerbit", className: "text-center" },
+                    { data: "tahun_terbit", className: "text-center" },
+                    { data: "jumlah_buku", className: "text-center" },
                 ],
                 scrollX: true,
             });

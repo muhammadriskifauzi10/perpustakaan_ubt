@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\AuthController; //SSO
 use App\Http\Controllers\Dashboard\MainController as MaindashboardController;
 use App\Http\Controllers\Dashboard\Daftarbuku\MainController as DaftarbukuMainController;
 use App\Http\Controllers\Dashboard\Inventaris\MainController as InventarisDaftarbukuMainController;
@@ -26,27 +26,22 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-// pengujung
-Route::get('/pengunjung/tambahpengunjung', [MainController::class, 'pengunjung'])->name('pengunjung.tambahpengunjung');
-Route::post('/pengunjung/tambahpengunjung', [MainController::class, 'postpengunjung'])->name('pengunjung.postpengunjung');
+// GUEST (hanya yang belum login)
+Route::middleware(['check-access'])->group(function () {
+    Route::get('/', [MainController::class, 'index'])->name('landing');
+    Route::post('/', [MainController::class, 'datatabledaftarbuku'])->name('datatabledaftarbuku');
 
-Route::get('/', [MainController::class, 'index']);
-Route::post('/', [MainController::class, 'datatabledaftarbuku'])->name('datatabledaftarbuku');
+    Route::get('/detailbuku/{id}', [MainController::class, 'show'])->name('detailbuku');
 
-Route::get('/detailbuku/{id}', [MainController::class, 'show'])->name('detailbuku');
-
-// Route Auth
-Route::group(['middleware' => 'guest'], function () {
-    Route::get('/login', [LoginController::class, 'index'])->name('login');
-    Route::post('/login', [LoginController::class, 'authenticate'])->name('authenticate');
-    // Route::get('/register', [RegisterController::class, 'index'])->name('register');
-    // Route::post('/register', [RegisterController::class, 'create'])->name('postregister');
+    Route::get('/pengunjung/tambahpengunjung', [MainController::class, 'pengunjung'])->name('pengunjung.tambahpengunjung');
+    Route::post('/pengunjung/tambahpengunjung', [MainController::class, 'postpengunjung'])->name('pengunjung.postpengunjung');
 });
 
-// Route Guest
-Route::group(['middleware' => 'auth'], function () {
+// AUTH (semua route dashboard yang lama masuk ke sini)
+Route::middleware(['sso'])->group(function () {
     Route::get('/dashboard', [MaindashboardController::class, 'index'])->name('dashboard');
-    Route::post('/logout', [MaindashboardController::class, 'logout'])->name('logout');
+    
+    Route::get('/logout', [AuthController::class, 'logout'])->name('logout'); //LOGOUT SSO
 
     Route::get('/daftarbuku', [DaftarbukuMainController::class, 'index'])->name('daftarbuku');
     Route::post('/daftarbuku/datatabledaftarbuku', [DaftarbukuMainController::class, 'datatabledaftarbuku'])->name('daftarbuku.datatabledaftarbuku');

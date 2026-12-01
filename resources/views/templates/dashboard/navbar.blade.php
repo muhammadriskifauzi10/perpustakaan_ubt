@@ -27,12 +27,9 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="w-100 btn btn-link text-danger text-decoration-none fw-bold">
-                            Keluar
-                        </button>
-                    </form>
+                    <a href="{{ route('logout') }}" class="dropdown-item text-danger fw-bold">
+                        Keluar
+                    </a>
                 </li>
             </ul>
         </li>
