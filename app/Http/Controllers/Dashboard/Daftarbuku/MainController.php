@@ -436,51 +436,45 @@ class MainController extends Controller
 
         $buku = Buku::findorfail($id);
         $kategoribuku = kategoribuku::all();
+        $penulis = Penulis::all();
+        $penerbit = Penerbit::all();
+
+
         $data = [
             'judul' => 'Edit Buku',
             'buku' => $buku,
-            'kategoribuku' => $kategoribuku
+            'kategoribuku' => $kategoribuku,
+            'penulis' => $penulis,
+            'penerbit' => $penerbit
         ];
 
         return view('contents.dashboard.daftarbuku.edit', $data);
     }
     public function update($id)
     {
-        dd(request()->all());
         $id = decrypt($id);
         if (!Buku::where('id', $id)->exists()) {
             abort(404);
         }
-        $buku = Buku::where('id', $id)->first();
-        $isbn = htmlspecialchars(request()->input('isbn', true));
-        $kode_buku = htmlspecialchars(request()->input('kode_buku', true));
-        $kategori = htmlspecialchars(request()->input('kategori', true));
-        $judul = htmlspecialchars(request()->input('judul', true));
-        $penulis = htmlspecialchars(request()->input('penulis', true));
-        $tahun = htmlspecialchars(request()->input('tahun', true));
-        $jumlah = htmlspecialchars(request()->input('jumlah', true));
-        $cover = request()->file('cover');
+        
+        $isbn      = request()->input('isbn');
+        $kode_buku = request()->input('kode_buku');
+        $kategori  = request()->input('kategori');
+        $judul     = request()->input('judul');
+        $jenis_buku = request()->input('jenis_buku');
+        $penulis   = request()->input('penulis');
+        $penerbit  = request()->input('penerbit');
+        $tahun     = request()->input('tahun');
+        $cover     = request()->file('cover');
 
         $bukulama = Buku::findorfail($id);
         if ($bukulama->isbn == $isbn) {
             $ruleisbn = '';
         } else {
-            $ruleisbn = 'unique:bukus,isbn';
+            $ruleisbn = 'unique:bukus,isbn_issn';
         }
 
-        if ($jumlah < $bukulama->buku_dipinjam) {
-            $rulejumlah = 'min:' . $bukulama->buku_dipinjam;
-            $messagerulejumlah = $bukulama->buku_dipinjam;
-        } else {
-            if ($jumlah < 1) {
-                $rulejumlah = 'min:1';
-                $messagerulejumlah = 1;
-            } else {
-                $rulejumlah = '';
-                $messagerulejumlah = $bukulama->buku_dipinjam;
-            }
-        }
-
+    
         $validator = Validator::make(request()->all(), [
             'isbn' => ['required', $ruleisbn, 'min:10', 'max:13'],
             'kode_buku' => 'required',

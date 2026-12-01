@@ -34,6 +34,39 @@
                         </div>
                     </div>
 
+                    {{-- penulis --}}
+                    <div class="row mb-3">
+                        <label for="anggota" class="col-xl-2 col-form-label fw-bold">
+                            Peminjam <sup class="text-danger">*</sup>
+                        </label>
+
+                        <div class="col-xl-10">
+                            <select name="anggota" class="form-select form-select-2 @error('anggota') is-invalid @enderror"
+                                style="width: 100%" id="anggota">
+
+                                <option value="">Pilih Nama Peminjam</option>
+
+                                @foreach ($anggota as $row)
+                                    <option value="{{ $row->id }}" @if (old('anggota') == $row->id) selected @endif>
+                                        {{ ucwords($row->name) }} |
+                                        @if ($row->type == 2)
+                                            Staff
+                                        @elseif ($row->type == 3)
+                                            Mahasiswa
+                                        @else
+                                            Dosen Luar
+                                        @endif
+                                        | {{ ucwords($row->identifier) }}
+                                    </option>
+                                @endforeach
+                            </select>
+
+                            @error('anggota')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+
                     <hr>
 
                     {{-- Daftar Buku --}}

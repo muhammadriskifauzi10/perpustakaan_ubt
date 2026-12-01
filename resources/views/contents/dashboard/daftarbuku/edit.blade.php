@@ -120,7 +120,7 @@
                                 <option value="">Pilih penulis</option>
 
                                 @foreach ($penulis as $row)
-                                    <option value="{{ $row->id }}" @if (old('penulis') == $row->id) selected @endif>
+                                    <option value="{{ $row->id }}" @if (old('penulis', $buku->author_id) == $row->id) selected @endif>
                                         {{ ucwords($row->nama) }}
                                     </option>
                                 @endforeach
@@ -146,7 +146,7 @@
                                 <option value="">Pilih penerbit</option>
 
                                 @foreach ($penerbit as $row)
-                                    <option value="{{ $row->id }}" @if (old('penerbit') == $row->id) selected @endif>
+                                    <option value="{{ $row->id }}" @if (old('penerbit', $buku->publisher_id) == $row->id) selected @endif>
                                         {{ ucwords($row->nama) }}
                                     </option>
                                 @endforeach
@@ -167,7 +167,7 @@
                         <div class="col-xl-10">
                             <input type="text" name="tahun" class="form-control @error('tahun') is-invalid @enderror"
                                 id="tahunterbitpicker" placeholder="Masukkan tahun terbit"
-                                value="{{ old('tahun') }}" />
+                                value="{{ old('tahun', $buku->publish_year) }}" />
 
                             @error('tahun')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -202,77 +202,6 @@
                     <div class="d-flex justify-content-end">
                         <button type="submit" class="btn btn-success" id="btn-submit">
                             <i class="fa fa-send me-1"></i> Simpan
-                        </button>
-                    </div>
-                </form>
-                <form action="" method="POST" autocomplete="off" enctype="multipart/form-data">
-                    @method('PUT')
-                    @csrf
-                    {{-- judul buku --}}
-                    <div class="row mb-3">
-                        <label for="judul" class="col-xl-2 col-form-label fw-bold">Judul Buku <sup
-                                class="text-danger">*</sup></label>
-                        <div class="col-xl-10">
-                            <input type="text" name="judul"
-                                class="form-control @error('judul') is-invalid @enderror"
-                                placeholder="Masukkan judul buku" value="{{ old('judul', $buku->title) }}" autofocus />
-                            @error('judul')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-                        </div>
-                    </div>
-                    {{-- penulis buku --}}
-                    <div class="row mb-3">
-                        <label for="penulis" class="col-xl-2 col-form-label fw-bold">Penulis Buku <sup
-                                class="text-danger">*</sup></label>
-                        <div class="col-xl-10">
-                            <input type="text" name="penulis"
-                                class="form-control @error('penulis') is-invalid @enderror"
-                                placeholder="Masukkan penulis buku" value="{{ old('penulis', $buku->author) }}" />
-                            @error('penulis')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-                        </div>
-                    </div>
-                    {{-- penerbit buku --}}
-                    <div class="row mb-3">
-                        <label for="penerbit" class="col-xl-2 col-form-label fw-bold">Penerbit Buku <sup
-                                class="text-danger">*</sup></label>
-                        <div class="col-xl-10">
-                            <input type="text" name="penerbit"
-                                class="form-control @error('penerbit') is-invalid @enderror"
-                                placeholder="Masukkan Penerbit buku" value="{{ old('penerbit', $buku->publish_name) }}"
-                                id="penerbit" />
-                            @error('penerbit')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-                        </div>
-                    </div>
-                    {{-- tahun terbit --}}
-                    <div class="row mb-3">
-                        <label for="tahun" class="col-xl-2 col-form-label fw-bold">Tahun Terbit <sup
-                                class="text-danger">*</sup></label>
-                        <div class="col-xl-10">
-                            <input type="text" name="tahun"
-                                class="form-control @error('tahun') is-invalid @enderror" id="tahunterbitpicker"
-                                placeholder="Masukkan tahun terbit" value="{{ old('tahun', $buku->publish_year) }}" />
-                            @error('tahun')
-                                <div class="invalid-feedback">
-                                    {{ $message }}
-                                </div>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div class="d-flex align-items-center justify-content-end">
-                        <button type="submit" class="btn btn-success" id="btn-submit">
-                            <i class="fa fa-send me-1"></i> Edit
                         </button>
                     </div>
                 </form>

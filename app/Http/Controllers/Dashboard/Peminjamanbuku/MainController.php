@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard\Peminjamanbuku;
 use App\Http\Controllers\Controller;
 use App\Models\Peminjamandetail;
 use App\Models\Peminjamman;
+use App\Models\Usert;
 use Carbon\Carbon;
 
 class MainController extends Controller
@@ -56,8 +57,11 @@ class MainController extends Controller
     }
     public function tambah()
     {
+        $anggota = Usert::wherein('type', [2, 3, 6])->get();
+
         $data = [
             'judul' => 'Tambah Peminjaman Buku',
+            'anggota' => $anggota
         ];
 
         return view('contents.dashboard.peminjamanbuku.tambahdata', $data);
