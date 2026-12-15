@@ -5,10 +5,9 @@ namespace App\Http\Controllers\Dashboard\Daftarbuku;
 use App\Http\Controllers\Controller;
 use App\Models\Buku;
 use App\Models\Iteminventaris;
-use App\Models\kategoribuku;
+use App\Models\Kategoribuku;
 use App\Models\Penerbit;
 use App\Models\Penulis;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -54,10 +53,10 @@ class MainController extends Controller
         foreach ($daftarbuku as $row) {
             $aksi = '
             <div class="d-flex align-items-center justify-content-center gap-1">
-                <a href="' . route('daftarbuku.edit', encrypt($row->id)) . '" class="btn btn-warning d-flex align-items-center">
+                <a href="' . route('daftarbuku.edit', encrypt($row->id)) . '" class="btn btn-warning fw-bold d-flex align-items-center justify-content-center" data-bs-toggle="tooltip" title="Edit Daftar Buku" style="width: 40px;">
                     <i class="fa fa-edit"></i>
                 </a>
-                </div>
+            </div>
             ';
             // <button type="button" class="btn btn-danger d-flex align-items-center" onclick="hapusbuku(' . $row->id . ')">
             //     <i class="fa fa-trash"></i>
@@ -85,7 +84,7 @@ class MainController extends Controller
         $penerbit = Penerbit::all();
 
         $data = [
-            'judul' => 'tambah Buku',
+            'judul' => 'Tambah Buku',
             'kategoribuku' => $kategoribuku,
             'penulis' => $penulis,
             'penerbit' => $penerbit
@@ -112,7 +111,7 @@ class MainController extends Controller
             'kategori' => [
                 'required',
                 function ($attribute, $value, $fail) {
-                    if (!kategoribuku::where('id', (int) $value)->exists()) {
+                    if (!Kategoribuku::where('id', (int) $value)->exists()) {
                         $fail('Kategori buku wajib dipilih');
                     }
                 },
@@ -140,7 +139,6 @@ class MainController extends Controller
                 'max:800',
             ],
         ], [
-
             'isbn.required' => 'ISBN buku wajib diisi',
             'isbn.unique'   => 'ISBN buku sudah terdaftar',
             'isbn.min'      => 'ISBN buku tidak valid',
@@ -183,6 +181,7 @@ class MainController extends Controller
                 'author_id' => $penulis,
                 'publisher_id' => $penerbit,
                 'publish_year'    => $tahun,
+                'operator_id'    => auth()->user()->id,
             ]);
 
             if ($post) {
@@ -213,7 +212,7 @@ class MainController extends Controller
 
 
                 DB::commit();
-                return redirect()->route('daftarbuku')->with('success', 'Buku berhasil ditambahkan!');
+                return redirect()->back()->with('success', 'Buku berhasil ditambahkan!');
             }
         } catch (Exception $e) {
             DB::rollBack();
@@ -411,9 +410,11 @@ class MainController extends Controller
                     'item_code'    => $item_code,
                     'received_date' => $tanggal_diterima,
                     'order_date'    => $tanggal_order,
+                    'operator_id'    => auth()->user()->id,
                 ]);
             }
 
+            $buku->increment('jumlah_buku_real', $jumlah_buku);
             $buku->increment('jumlah_buku', $jumlah_buku);
 
             DB::commit();
@@ -435,7 +436,7 @@ class MainController extends Controller
         }
 
         $buku = Buku::findorfail($id);
-        $kategoribuku = kategoribuku::all();
+        $kategoribuku = Kategoribuku::all();
         $penulis = Penulis::all();
         $penerbit = Penerbit::all();
 
@@ -456,7 +457,9 @@ class MainController extends Controller
         if (!Buku::where('id', $id)->exists()) {
             abort(404);
         }
-        
+
+        $daftarbuku = Buku::where('id', $id)->first();
+
         $isbn      = request()->input('isbn');
         $kode_buku = request()->input('kode_buku');
         $kategori  = request()->input('kategori');
@@ -468,44 +471,68 @@ class MainController extends Controller
         $cover     = request()->file('cover');
 
         $bukulama = Buku::findorfail($id);
-        if ($bukulama->isbn == $isbn) {
+        if ($bukulama->isbn_issn == $isbn) {
             $ruleisbn = '';
         } else {
-            $ruleisbn = 'unique:bukus,isbn_issn';
+            $ruleisbn = 'unique:buku,isbn_issn';
         }
 
-    
+
         $validator = Validator::make(request()->all(), [
-            'isbn' => ['required', $ruleisbn, 'min:10', 'max:13'],
+            'isbn' => ['required', $ruleisbn],
             'kode_buku' => 'required',
+            'judul'    => 'required',
             'kategori' => [
+                'required',
                 function ($attribute, $value, $fail) {
-                    if (!kategoribuku::where('id', (int)$value)->exists()) {
+                    if (!Kategoribuku::where('id', (int) $value)->exists()) {
                         $fail('Kategori buku wajib dipilih');
                     }
                 },
             ],
-            'judul' => 'required',
-            'penulis' => 'required',
-            'penerbit' => 'required',
-            'tahun' => 'required',
-            'jumlah' => ['required', 'integer', $rulejumlah],
-            'cover' => ['nullable', 'mimes:jpg,jpeg,png', 'max:800']
+            'penulis' => [
+                'required',
+                function ($attribute, $value, $fail) {
+                    if (!Penulis::where('id', (int) $value)->exists()) {
+                        $fail('Penulis buku wajib dipilih');
+                    }
+                },
+            ],
+            'penerbit' => [
+                'required',
+                function ($attribute, $value, $fail) {
+                    if (!Penerbit::where('id', (int) $value)->exists()) {
+                        $fail('Penerbit buku wajib dipilih');
+                    }
+                },
+            ],
+            'tahun'    => 'required|digits:4',
+            'cover' => [
+                'nullable',
+                'mimes:jpg,jpeg,png',
+                'max:800',
+            ],
         ], [
             'isbn.required' => 'ISBN buku wajib diisi',
-            'isbn.unique' => 'ISBN buku sudah terdaftar',
-            'isbn.min' => 'ISBN buku tidak valid',
-            'isbn.max' => 'ISBN buku tidak valid',
+            'isbn.unique'   => 'ISBN buku sudah terdaftar',
+            'isbn.min'      => 'ISBN buku tidak valid',
+            'isbn.max'      => 'ISBN buku tidak valid',
+
             'kode_buku.required' => 'Kode buku wajib diisi',
-            'judul.required' => 'Judul buku wajib diisi',
-            'penulis.required' => 'Penulis buku wajib diisi',
+
+            'judul.required'    => 'Judul buku wajib diisi',
+
+            'kategori.required' => 'Kategori buku wajib dipilih',
+
+            'penulis.required'  => 'Penulis buku wajib diisi',
+
             'penerbit.required' => 'Penerbit buku wajib diisi',
-            'tahun.required' => 'Tahun terbit wajib diisi',
-            'jumlah.required' => 'Jumlah buku wajib diisi',
-            'jumlah.integer' => 'Jumlah buku wajib diisi',
-            'jumlah.min' => 'Jumlah buku minimal ' . $messagerulejumlah,
-            'cover.mimes' => 'Ekstensi file hanya mendukung format jpg/jpeg/PNG',
-            'cover.max' => 'Maksimal ukuran file hanya 800 KB',
+
+            'tahun.required'    => 'Tahun terbit wajib diisi',
+            'tahun.digits'      => 'Tahun terbit harus terdiri dari 4 angka',
+
+            'cover.mimes' => 'Ekstensi file hanya mendukung format JPG/JPEG/PNG',
+            'cover.max'   => 'Maksimal ukuran file hanya 800 KB',
         ]);
 
         if ($validator->fails()) {
@@ -518,69 +545,53 @@ class MainController extends Controller
         try {
             DB::beginTransaction();
 
-            // if ($cover) {
-            //     if ($buku->cover !== 'default.png') {
-            //         if (file_exists('img/cover/' . $buku->cover)) {
-            //             unlink('img/cover/' . $buku->cover);
-            //         }
-            //     }
+            // simpan
+            $post = Buku::where('id', $daftarbuku->id)->update([
+                'isbn_issn'       => $isbn,
+                'kode_buku'     => $kode_buku,
+                'title'           => $judul,
+                'jenis_buku'           => $jenis_buku,
+                'kategoribuku_id' => $kategori,
+                'author_id' => $penulis,
+                'publisher_id' => $penerbit,
+                'publish_year'    => $tahun,
+            ]);
 
-            //     $filecover = "cover" . "-" . $buku->id . "." .  $cover->getClientOriginalExtension();
-            //     $file = $cover;
-            //     $tujuan_upload = 'img/cover';
-            //     $file->move($tujuan_upload, $filecover);
-            // } else {
-            //     $filecover = $buku->cover;
-            // }
+            if ($post) {
+                if ($cover) {
+                    $time = time();
+                    $basePath = $_SERVER['DOCUMENT_ROOT'] . "/img";
 
-            // $update = DB::table('bukus')->where('id', $id)->update([
-            //     'isbn' => $isbn,
-            //     'kode_buku' => $kode_buku,
-            //     'kategoribuku_id' => $kategori,
-            //     'judul' => $judul,
-            //     'penulis' => $penulis,
-            //     'tahun_terbit' => $tahun,
-            //     'jumlah_buku' => $jumlah,
-            //     'cover' => $filecover,
-            //     'updated_at' => date('Y-m-d H:i:s')
-            // ]);
+                    // Foto KTP
+                    $fotocoverName = null;
+                    if (request()->hasFile('cover')) {
+                        $path = "$basePath/cover/";
 
-            // if ($update) {
-            //     $buku = DB::table('bukus')->where('id', $id)->first();
+                        if (!file_exists($path)) {
+                            mkdir($path, 0777, true);
+                        }
 
-            //     Bukudetail::where('buku_id', $buku->id)->delete();
+                        // Hapus gambar lama jika ada
+                        if ($daftarbuku->image && file_exists($path . $daftarbuku->image)) {
+                            unlink($path . $daftarbuku->image);
+                        }
+
+                        $fotocoverName = $time . '.' . $cover->getClientOriginalExtension();
+
+                        $cover->move($path, $fotocoverName);
+                    }
+                } else {
+                    $fotocoverName = $daftarbuku->image;
+                }
+
+                Buku::where('id', $daftarbuku->id)->update([
+                    'image' => $fotocoverName
+                ]);
 
 
-            //     for ($i = 0; $i < intval($jumlah); $i++) {
-            //         // generate no inventaris
-            //         $tahun = date('Y');
-            //         $infoterakhir = Bukudetail::orderBy('no_inventaris', 'DESC')->first();
-
-            //         if ($infoterakhir) {
-            //             $tahunterakhir = Carbon::parse($infoterakhir->created_at)->format('Y');
-            //             $nomor = (int)substr($infoterakhir->no_inventaris, 0, 6);
-            //             if ($tahun != $tahunterakhir) {
-            //                 $nomor = 0;
-            //             }
-            //         } else {
-            //             $nomor = 0;
-            //         }
-
-            //         $no_inventaris = sprintf('%06d/SCA/%d', $nomor + 1, $tahun);
-
-            //         $bukudetail = new Bukudetail();
-            //         $bukudetail->buku_id = $buku->id;
-            //         $bukudetail->isbn = $isbn;
-            //         $bukudetail->no_inventaris = $no_inventaris;
-            //         $bukudetail->save();
-            //     }
-
-            //     DB::commit();
-            //     return redirect()->route('daftarbuku')->with('success', 'Buku berhasil diperbarui!');
-            // } else {
-            //     DB::commit();
-            //     return redirect()->back()->with('warning', 'Buku gagal diperbarui!');
-            // }
+                DB::commit();
+                return redirect()->back()->with('success', 'Buku berhasil diperbarui!');
+            }
         } catch (Exception $e) {
             DB::rollBack();
             echo $e->getMessage();

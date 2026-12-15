@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Guests;
 
 use App\Http\Controllers\Controller;
+use App\Models\Aplikasi;
 use App\Models\Buku;
+use App\Models\Peminjaman;
 use App\Models\Pengunjung;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -13,8 +15,11 @@ class MainController extends Controller
 {
     public function index()
     {
+        $aplikasi = Aplikasi::find(1);
+
         $data = [
-            'judul' => 'Daftar Buku'
+            'judul' => 'Daftar Buku',
+            'aplikasi' => $aplikasi
         ];
 
         return view('contents.guests.daftarbuku.main', $data);
@@ -52,6 +57,8 @@ class MainController extends Controller
                 'tahun_terbit'  => $row->publish_year ?? '',
                 'jumlah_buku'   => $row->jumlah_buku ?? 0,
                 'buku_dipinjam' => $row->buku_dipinjam ?? 0,
+                'cover' => "/img/cover/" . $row->image,
+                'id' => route('detailbuku', encrypt($row->id))
             ];
         }
 
@@ -62,6 +69,7 @@ class MainController extends Controller
 
     public function show($id)
     {
+        $aplikasi = Aplikasi::find(1);
         $id = decrypt($id);
 
         if (!Buku::where('id', $id)->exists()) {
@@ -70,9 +78,23 @@ class MainController extends Controller
 
         $buku = Buku::where('id', $id)->first();
 
+        $peminjaman = Peminjaman::with([
+            'detail' => function ($query) use ($buku) {
+                $query->where('buku_id', $buku->id);
+            }
+        ])
+            ->where('status', 1)
+            ->whereHas('detail', function ($query) use ($buku) {
+                $query->where('buku_id', $buku->id);
+            })
+            ->orderByDesc('tanggal_pinjam')
+            ->get();
+
         $data = [
             'judul' => 'Detail Buku',
-            'buku' => $buku
+            'aplikasi' => $aplikasi,
+            'buku' => $buku,
+            'peminjaman' => $peminjaman
         ];
 
         return view('contents.guests.daftarbuku.detail', $data);

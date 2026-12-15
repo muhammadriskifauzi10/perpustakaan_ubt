@@ -39,6 +39,8 @@
 
     {{-- My style --}}
     <link rel="stylesheet" href="{{ asset('css/universal.css') }}" />
+
+    @yield('mystyles')
 </head>
 
 <body class="sb-nav-fixed">

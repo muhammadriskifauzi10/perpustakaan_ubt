@@ -18,6 +18,10 @@ class Iteminventaris extends Model
         'item_code',
         'received_date',
         'order_date',
+        'destroy_date',
+        'operator_destroy',
+        'status',
+        'operator_id',
     ];
 
     public function buku()

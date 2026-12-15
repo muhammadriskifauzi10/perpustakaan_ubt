@@ -6813,7 +6813,7 @@ textarea.form-control-lg {
 }
 
 .fixed-top, .sb-nav-fixed #layoutSidenav #layoutSidenav_nav, .sb-nav-fixed .sb-topnav {
-  background-color: var(--c-blue);
+  background-color: var(--c-red);
   position: fixed;
   top: 0;
   right: 0;

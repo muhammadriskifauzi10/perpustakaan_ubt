@@ -52,12 +52,12 @@
             </div>
         </div>
         <div class="mb-4">
-            <a href="{{ route('daftarbuku.tambah') }}" class="btn btn-primary">
+            <a href="{{ route('daftarbuku.tambah') }}" class="btn btn-dark">
                 <i class="fa fa-plus me-1"></i>
                 Buku
             </a>
         </div>
-        <div class="card mb-4 border-1 border-primary">
+        <div class="card mb-4 border-1 border-dark">
             <div class="card-body">
                 <table class="table" id="datatabledaftarbuku" style="width: 100%">
                     <thead>
@@ -139,6 +139,15 @@
                 //     },
                 // }, ],
                 scrollX: true,
+                drawCallback: function() {
+                    var tooltipTriggerList = [].slice.call(
+                        document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                    );
+
+                    tooltipTriggerList.map(function(tooltipTriggerEl) {
+                        return new bootstrap.Tooltip(tooltipTriggerEl);
+                    });
+                },
             });
 
             $("#jenis_buku, #kategori, #penulis, #penerbit").change(function() {

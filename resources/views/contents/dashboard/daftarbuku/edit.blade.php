@@ -71,8 +71,11 @@
                             <select name="jenis_buku"
                                 class="form-select form-select-2 @error('jenis_buku') is-invalid @enderror"
                                 style="width: 100%" id="jenis_buku">
-                                <option value="Buku">Buku</option>
-                                <option value="Novel">Novel</option>
+                                <option value="Fiksi"
+                                    {{ old('jenis_buku', $buku->jenis_buku) == 'Fiksi' ? 'selected' : '' }}>Fiksi</option>
+                                <option value="Non Fiksi"
+                                    {{ old('jenis_buku', $buku->jenis_buku) == 'Non Fiksi' ? 'selected' : '' }}>Non Fiksi
+                                </option>
                             </select>
 
                             @error('jenis_buku')

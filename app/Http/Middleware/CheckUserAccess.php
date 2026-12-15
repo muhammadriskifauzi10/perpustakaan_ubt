@@ -17,15 +17,14 @@ class CheckUserAccess
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
-    {           
+    {
         if ($authenticated = Sso::setLogin()) {
 
-			$user = User::where('sso_id', $authenticated->payload->id)->first();
+            $user = User::where('sso_id', $authenticated->payload->id)->first();
 
-			if ($user) {
+            if ($user) {
                 return redirect(RouteServiceProvider::HOME);
-			}
-            else {
+            } else {
                 if (config('setting.auto_create_user')) {
                     $sso = new Sso();
                     $user = $sso->createUserFromSso($authenticated->payload);
@@ -34,8 +33,8 @@ class CheckUserAccess
                 } else {
                     session()->flash('error', 'Anda tidak memiliki akses sistem ini');
                 }
-			}
-		}
+            }
+        }
         return $next($request);
     }
 }

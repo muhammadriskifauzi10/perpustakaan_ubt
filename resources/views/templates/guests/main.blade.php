@@ -40,12 +40,7 @@
     <main>
         @yield('contents')
     </main>
-
-    @if (!request()->is('pengunjung/pengunjung'))
-        {{-- pengunjung --}}
-        <a href="{{ route('pengunjung.tambahpengunjung') }}" target="_blank" class="pengunjung-link">Pengunjung</a>
-    @endif
-
+    
     {{-- Jquery JS --}}
     <script src="{{ asset('js/jquery.min.js') }}"></script>
 

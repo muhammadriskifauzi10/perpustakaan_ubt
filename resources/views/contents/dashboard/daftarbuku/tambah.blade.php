@@ -62,7 +62,7 @@
 
             {{-- TAB 1: TAMBAH BUKU --}}
             <div class="tab-pane fade show active" id="buku" role="tabpanel">
-                <div class="card mb-4 border-1 border-primary">
+                <div class="card mb-4 border-1 border-dark">
                     <div class="card-body">
                         <form action="{{ route('daftarbuku.create') }}" method="POST" autocomplete="off"
                             enctype="multipart/form-data">
@@ -126,8 +126,11 @@
                                     <select name="jenis_buku"
                                         class="form-select form-select-2 @error('jenis_buku') is-invalid @enderror"
                                         style="width: 100%" id="jenis_buku">
-                                        <option value="Fiksi">Fiksi</option>
-                                        <option value="Non Fiksi">Non Fiksi</option>
+                                        <option value="Fiksi" {{ old('jenis_buku') == 'Fiksi' ? 'selected' : '' }}>Fiksi
+                                        </option>
+                                        <option value="Non Fiksi" {{ old('jenis_buku') == 'Non Fiksi' ? 'selected' : '' }}>
+                                            Non
+                                            Fiksi</option>
                                     </select>
 
                                     @error('jenis_buku')
@@ -267,7 +270,7 @@
 
             {{-- TAB 2: KATEGORI BUKU --}}
             <div class="tab-pane fade" id="kategori-pane" role="tabpanel">
-                <div class="card mb-4 border-1 border-primary">
+                <div class="card mb-4 border-1 border-dark">
                     <div class="card-body">
                         <form action="{{ route('kategoribuku.createkategoribuku') }}" method="POST" autocomplete="off">
                             @csrf
@@ -299,7 +302,7 @@
 
             {{-- TAB 3: PENULIS BUKU --}}
             <div class="tab-pane fade" id="penulis-pane" role="tabpanel">
-                <div class="card mb-4 border-1 border-primary">
+                <div class="card mb-4 border-1 border-dark">
                     <div class="card-body">
                         <form action="{{ route('penulisbuku.createpenulisbuku') }}" method="POST" autocomplete="off">
                             @csrf
@@ -331,7 +334,7 @@
 
             {{-- TAB 3: PENERBIT BUKU --}}
             <div class="tab-pane fade" id="penerbit-pane" role="tabpanel">
-                <div class="card mb-4 border-1 border-primary">
+                <div class="card mb-4 border-1 border-dark">
                     <div class="card-body">
                         <form action="{{ route('penerbitbuku.createpenerbitbuku') }}" method="POST" autocomplete="off">
                             @csrf
@@ -363,7 +366,7 @@
 
             {{-- TAB 3: ORDER BUKU --}}
             <div class="tab-pane fade" id="order-pane" role="tabpanel">
-                <div class="card mb-4 border-1 border-primary">
+                <div class="card mb-4 border-1 border-dark">
                     <div class="card-body">
                         <form action="{{ route('orderbuku.createorderbuku') }}" method="POST">
                             @csrf

@@ -19,6 +19,7 @@ class Buku extends Model
         'title',
         'jenis_buku',
         'kategoribuku_id',
+        'jumlah_buku_real',
         'jumlah_buku',
         'buku_dipinjam',
         'author_id',
@@ -28,6 +29,7 @@ class Buku extends Model
         'notes',
         'image',
         'status',
+        'operator_id',
     ];
 
     public function kategoribuku()

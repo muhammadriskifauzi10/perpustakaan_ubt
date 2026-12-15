@@ -1,56 +1,61 @@
 @extends('templates.dashboard.main')
 
+@section('mystyles')
+    <style>
+        #identifier {
+            font-size: 25px;
+            font-weight: 600;
+            text-align: center;
+            padding: 15px;
+            background: #700c0c;
+            color: white
+        }
+
+        #identifier::placeholder {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+        }
+    </style>
+@endsection
 @section('contents')
     <div class="container-fluid">
-        <h1 class="mt-4">Pengunjung</h1>
+        <h1 class="mt-4">{{ $judul }}</h1>
         <ol class="breadcrumb mb-4">
-            <li class="breadcrumb-item active">Pengunjung</li>
+            <li class="breadcrumb-item active">{{ $judul }}</li>
         </ol>
-        <div class="mb-2">
-            <table>
-                <tr>
-                    <td>Total Dosen</td>
-                    <td style="text-align: right; width: 20px;">:</td>
-                    <td id="tot_dosen" style="text-align: center; width: 20px;"></td>
-                </tr>
-                <tr>
-                    <td>Total Mahasiswa</td>
-                    <td style="text-align: right; width: 20px;">:</td>
-                    <td id="tot_mahasiswa" style="text-align: center; width: 20px;"></td>
-                </tr>
-            </table>
-        </div>
-        <div class="card mb-4 border-1 border-primary">
+        <div class="card mb-4 border-0" style="background-color: rgb(255 227 248)">
             <div class="card-body">
-                <div class="row">
-                    <div class="col-xl-4 mb-3">
-                        <label for="min" class="form-label fw-600">Min Tanggal Kunjungan</label>
-                        <input type="date" name="min" class="form-control" id="min"
-                            value="{{ date('Y-m-d') }}">
-                    </div>
-                    <div class="col-xl-4 mb-3">
-                        <label for="max" class="form-label fw-600">Max Tanggal Kunjungan</label>
-                        <input type="date" name="max" class="form-control" id="max"
-                            value="{{ date('Y-m-d') }}">
-                    </div>
-                    <div class="col-xl-4 mb-3">
-                        <label for="jenis_pengunjung" class="form-label fw-600">Jenis Pengunjung</label>
-                        <select class="form-select form-select-2" name="jenis_pengunjung" id="jenis_pengunjung"
-                            style="width: 100%">
-                            <option>Pilih Status</option>
-                            <option value="Dosen">Dosen</option>
-                            <option value="Mahasiswa">Mahasiswa</option>
-                        </select>
+                <div class="row justify-content-center mb-3">
+                    {{-- tanggal --}}
+                    <div class="col-xl-3 mb-3">
+                        <label for="tanggal" class="form-label fw-600">Tanggal</label>
+                        <input type="date" class="form-control" id="tanggal" value="{{ date('Y-m-d') }}">
                     </div>
                 </div>
+                <div class="row justify-content-center">
+                    <div class="col-xl-3 mb-3">
+                        <form onsubmit="return false;" autocomplete="off">
+                            <div class="text-center">
+                                {{-- INPUT --}}
+                                <input type="text" id="identifier" name="identifier" class="form-control form-control-lg"
+                                    placeholder="SILAHKAN SCAN QR CODE" autofocus autocomplete="off" onchange="onScan()">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card mb-4 border-1 border-dark">
+            <div class="card-body">
                 <table class="table" id="datatablepengunjung" style="width: 100%">
                     <thead>
                         <tr>
-                            <th scope="col">No</th>
-                            <th scope="col">Tanggal Pengunjung</th>
-                            <th scope="col">Jenis Pengunjung</th>
-                            <th scope="col">Nama Pengunjung</th>
+                            <th scope="col""></th>
+                            <th scope="col">TANGGAL BERKUNJUNG</th>
                             <th scope="col">NIDN/NIM</th>
+                            <th scope="col">NAMA PENGUNJUNG</th>
+                            <th scope="col">LATAR BELAKANG</th>
                         </tr>
                     </thead>
                 </table>
@@ -61,59 +66,90 @@
 
 @push('myscripts')
     <script>
+        var table
         $(document).ready(function() {
-            var datatablepengunjung = $("#datatablepengunjung").DataTable({
+            table = $("#datatablepengunjung").DataTable({
                 processing: true,
+                order: [
+                    [1, 'desc']
+                ],
                 ajax: {
                     url: "{{ route('pengunjung.datatablepengunjung') }}",
                     type: "POST",
                     // dataSrc: "",
                     dataType: "json",
                     data: function(d) {
-                        d.min = $("#min").val();
-                        d.max = $("#max").val();
-                        d.jenis_pengunjung = $("#jenis_pengunjung").val();
-                    },
-                    dataSrc: function(json) {
-                        $("#tot_dosen").text(" " + json.tot_dosen)
-                        $("#tot_mahasiswa").text(" " + json.tot_mahasiswa)
-                        return json.data;
+                        d.tanggal = $("#tanggal").val();
                     },
                 },
                 columns: [{
-                        data: "no"
+                        data: "nomor"
                     },
                     {
-                        data: "tanggal_pengunjung",
+                        data: "tanggal_berkunjung",
                     },
                     {
-                        data: "jenis_pengunjung",
+                        data: "identifier",
                     },
                     {
-                        data: "nama_pengunjung",
+                        data: "name",
                     },
                     {
-                        data: "no_identitas",
-                    },
+                        data: "type",
+                    }
                 ],
-                dom: "lBfrtip",
-                buttons: [{
-                    extend: "excel",
-                    text: "Export Excel",
-                    filename: "pengunjung",
-                    className: 'btn btn-success',
-                    exportOptions: {
-                        modifier: {
-                            search: "none",
-                        },
-                    },
-                }, ],
-                scrollX: true,
+                scrollX: true
             });
 
-            $("#min, #max, #jenis_pengunjung").change(function() {
-                datatablepengunjung.ajax.reload();
+            $("#tanggal").change(function() {
+                table.ajax.reload();
             });
         });
+
+        function onScan() {
+            Swal.fire({
+                title: 'Memproses...',
+                html: 'Mohon tunggu, sedang memproses scan pengunjung.',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            $.ajax({
+                url: "{{ route('pengunjung.scan') }}",
+                type: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    identifier: $("#identifier").val(),
+                },
+                success: function(response) {
+                    if (response.status == 201) {
+                        Swal.fire({
+                            icon: response.icon,
+                            title: 'Berhasil!',
+                            html: response.message,
+                            confirmButtonText: 'OK'
+                        }).then(() => {
+                            table.ajax.reload();
+                        });
+
+                    } else {
+                        Swal.fire({
+                            icon: response.icon,
+                            html: response.message
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal!',
+                        text: 'Terjadi kesalahan server'
+                    });
+                },
+            });
+        }
     </script>
 @endpush

@@ -12,41 +12,44 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
+    protected $table = 'users';
+
     protected $fillable = [
+        'sso_id',
+        'identifier',
+        'name',
         'role_id',
         'username',
         'slug',
         'email',
+        'unit_id',
+        'type',
+        'photo',
+        'email_verified_at',
         'password',
+        'status',
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
+     * Daftar jenis pengguna berdasarkan kolom type.
      */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
-
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
-    protected $casts = [
-        'email_verified_at' => 'datetime',
-        'password' => 'hashed',
-    ];
-
-    public function roles()
+    public static function getTypes(): array
     {
-        return $this->hasOne(Role::class, 'id', 'role_id');
+        return [
+            1 => 'Dosen',
+            2 => 'Staff',
+            3 => 'Mahasiswa',
+            4 => 'Alumni',
+            5 => 'Akun Fungsional/Lembaga/Non-Individu',
+            6 => 'Dosen Luar',
+        ];
+    }
+
+    /**
+     * Mengambil nama jenis pengguna.
+     */
+    public function getTypeNameAttribute(): string
+    {
+        return self::getTypes()[$this->type] ?? 'Tidak Diketahui';
     }
 }

@@ -1,6 +1,6 @@
 <nav class="sb-topnav navbar navbar-expand navbar-dark" id="nav">
     <!-- Navbar Brand-->
-    <a class="navbar-brand ps-3 d-flex align-items-center gap-2" href="/" target="_blank">
+    <a class="navbar-brand ps-3 d-flex align-items-center gap-2" href="/">
         <img src="{{ asset('img/brand/ubt-logo.webp') }}" alt="Logo" width="30" height="30">
         <strong>{{ env('APP_NAME') }}</strong>
     </a>
